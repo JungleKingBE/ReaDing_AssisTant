@@ -1,70 +1,157 @@
 import asyncio
 import io
-import tempfile
 import edge_tts
-import fitz
-from PIL import Image
 import streamlit as st
+from deep_translator import GoogleTranslator
 
-st.set_page_config(page_title="ReaDing_AssisTant", layout="centered")
-st.title("Спикер PDF и фото")
-
-VOICES = {
-    "Азербайджанский (Babek)": "az-AZ-BabekNeural",
-    "Русский (Dmitry)": "ru-RU-DmitryNeural",
-    "Английский (Guy)": "en-US-GuyNeural",
+LANGUAGES = {
+    "Англ": {
+        "tr": "en",
+        "name": "English",
+        "voices": {
+            "По умолчанию": "en-US-AriaNeural",
+        },
+    },
+    "Аз.": {
+        "tr": "az",
+        "name": "Azərbaycan",
+        "voices": {
+            "По умолчанию": "az-AZ-BabekNeural",
+        },
+    },
+    "Рус": {
+        "tr": "ru",
+        "name": "Русский",
+        "voices": {
+            "По умолчанию": "ru-RU-SvetlanaNeural",
+        },
+    },
+    "Тур": {
+        "tr": "tr",
+        "name": "Türkçe",
+        "voices": {
+            "Ahmet (м)": "tr-TR-AhmetNeural",
+            "Emel (ж)": "tr-TR-EmelNeural",
+        },
+    },
+    "Нем": {
+        "tr": "de",
+        "name": "Deutsch",
+        "voices": {
+            "Conrad (м)": "de-DE-ConradNeural",
+            "Amala (ж)": "de-DE-AmalaNeural",
+        },
+    },
+    "Фр": {
+        "tr": "fr",
+        "name": "Français",
+        "voices": {
+            "Henri (м)": "fr-FR-HenriNeural",
+            "Eloise (ж)": "fr-FR-EloiseNeural",
+        },
+    },
+    "Исп": {
+        "tr": "es",
+        "name": "Español",
+        "voices": {
+            "Alvaro (м)": "es-ES-AlvaroNeural",
+            "Elvira (ж)": "es-ES-ElviraNeural",
+        },
+    },
+    "Ит": {
+        "tr": "it",
+        "name": "Italiano",
+        "voices": {
+            "Diego (м)": "it-IT-DiegoNeural",
+            "Isabella (ж)": "it-IT-IsabellaNeural",
+        },
+    },
+    "Укр": {
+        "tr": "uk",
+        "name": "Українська",
+        "voices": {
+            "Ostap (м)": "uk-UA-OstapNeural",
+            "Polina (ж)": "uk-UA-PolinaNeural",
+        },
+    },
+    "Пол": {
+        "tr": "pl",
+        "name": "Polski",
+        "voices": {
+            "Marek (м)": "pl-PL-MarekNeural",
+            "Zofia (ж)": "pl-PL-ZofiaNeural",
+        },
+    },
+    "Порт": {
+        "tr": "pt",
+        "name": "Português",
+        "voices": {
+            "Antonio (BR, м)": "pt-BR-AntonioNeural",
+            "Duarte (PT, м)": "pt-PT-DuarteNeural",
+        },
+    },
 }
 
 
-async def synth_mp3(text: str, voice: str) -> bytes:
-    communicate = edge_tts.Communicate(text, voice)
-    buf = io.BytesIO()
+def render_language_and_voice_selectors():
+    selected_lang = st.selectbox(
+        "Языки >",
+        options=list(LANGUAGES.keys()),
+        format_func=lambda k: f"{k} — {LANGUAGES[k]['name']}",
+    )
+    lang_cfg = LANGUAGES[selected_lang]
+    voices_dict = lang_cfg["voices"]
+
+    selected_voice_label = st.selectbox(
+        "Голос >",
+        options=list(voices_dict.keys()),
+    )
+    return lang_cfg["tr"], voices_dict[selected_voice_label]
+
+
+def translate_text(text: str, target_lang: str, chunk_size: int = 3000) -> str:
+    text = text.strip()
+    if not text:
+        return ""
+    translator = GoogleTranslator(source="auto", target=target_lang)
+    chunks = [text[i : i + chunk_size] for i in range(0, len(text), chunk_size)]
+    return " ".join(translator.translate(chunk) for chunk in chunks)
+
+
+async def _synthesize_edge_tts_bytes(text: str, voice: str) -> bytes:
+    communicate = edge_tts.Communicate(text=text, voice=voice)
+    buffer = io.BytesIO()
     async for chunk in communicate.stream():
         if chunk["type"] == "audio":
-            buf.write(chunk["data"])
-    return buf.getvalue()
+            buffer.write(chunk["data"])
+    return buffer.getvalue()
 
 
-def extract_pdf_text(file_bytes: bytes) -> str:
-    with tempfile.NamedTemporaryFile(suffix=".pdf") as tmp:
-        tmp.write(file_bytes)
-        tmp.flush()
-        doc = fitz.open(tmp.name)
-        pages = [page.get_text("text") for page in doc]
-        doc.close()
-    return "\n".join(pages).strip()
+def synthesize_mp3(text: str, voice: str) -> bytes:
+    text = text.strip()
+    if not text:
+        return b""
+    return asyncio.run(_synthesize_edge_tts_bytes(text, voice))
 
 
-mode = st.radio("Источник", ["PDF", "Фото", "Текст"], horizontal=True)
-voice_label = st.selectbox("Голос", list(VOICES.keys()))
-text = ""
+target_lang, voice_code = render_language_and_voice_selectors()
+source_text = st.text_area("Текст для перевода и озвучки", height=150)
 
-if mode == "PDF":
-    uploaded = st.file_uploader("Загрузи PDF", type=["pdf"])
-    if uploaded:
-        text = extract_pdf_text(uploaded.getvalue())
-elif mode == "Фото":
-    uploaded = st.file_uploader("Загрузи изображение", type=["png", "jpg", "jpeg", "webp"])
-    if uploaded:
-        img = Image.open(uploaded)
-        st.image(img, caption="Загруженное фото", use_container_width=True)
-        text = st.text_area("Текст с фото (если нужно озвучить)", height=150)
-else:
-    text = st.text_area("Вставь текст", height=180)
-
-if text:
-    st.text_area("Текст для озвучки", value=text, height=180)
-
-if st.button("Озвучить"):
-    if not text.strip():
-        st.warning("Нет текста для озвучки.")
+if st.button("Перевести и озвучить"):
+    if not source_text.strip():
+        st.warning("Сначала введи текст или загрузи файл.")
     else:
-        with st.spinner("Генерирую MP3..."):
-            audio_bytes = asyncio.run(synth_mp3(text.strip(), VOICES[voice_label]))
-        st.audio(audio_bytes, format="audio/mp3")
-        st.download_button(
-            "Скачать MP3",
-            data=audio_bytes,
-            file_name="reading_assistant.mp3",
-            mime="audio/mpeg",
-        )
+        with st.spinner("Перевожу и создаю аудио..."):
+            translated = translate_text(source_text, target_lang)
+            st.text_area("Перевод", value=translated, height=180)
+            try:
+                mp3_bytes = synthesize_mp3(translated, voice_code)
+                st.audio(mp3_bytes, format="audio/mp3")
+                st.download_button(
+                    "Скачать MP3",
+                    data=mp3_bytes,
+                    file_name="reading_assistant.mp3",
+                    mime="audio/mpeg",
+                )
+            except Exception as exc:
+                st.warning(f"Не удалось озвучить голос {voice_code}: {exc}")
