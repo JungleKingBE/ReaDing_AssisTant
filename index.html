@@ -83,7 +83,15 @@
       cursor: pointer;
     }
     .btn:hover { background: var(--accent-hover); }
-    .btn-sm { padding: 8px 14px; border-radius: 10px; }
+    .topbar .links a.btn,
+.topbar .links a.btn-sm,
+.btn-sm {
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #ffffff;
+  opacity: 1;
+}
     .btn-ghost { background: var(--panel); color: var(--text); border: 1px solid var(--border); }
     section.block { padding: 28px 0; }
     .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
