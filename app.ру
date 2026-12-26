@@ -1,0 +1,53 @@
+import asyncio
+import io
+import tempfile
+import fitz
+import edge_tts
+from PIL import Image
+import streamlit as st
+
+VOICES = {
+    ("az", "m"): "az-AZ-BabekNeural",
+    ("az", "f"): "az-AZ-BanuNeural",
+    ("ru", "m"): "ru-RU-DmitryNeural",
+    ("ru", "f"): "ru-RU-SvetlanaNeural",
+    ("en", "m"): "en-US-BrianNeural",
+    ("en", "f"): "en-US-EmmaNeural",
+}
+
+def extract_pdf_text(pdf_bytes: bytes) -> str:
+    with fitz.open(stream=pdf_bytes, filetype="pdf") as doc:
+        return "\n".join(page.get_text() for page in doc).strip()
+
+async def synth_mp3(text: str, voice: str, out_path: str) -> None:
+    communicate = edge_tts.Communicate(text, voice)
+    await communicate.save(out_path)
+
+st.set_page_config(page_title="PDF Speaker", layout="centered")
+st.title("Спикер PDF и фото")
+
+lang = st.selectbox("Язык", ["az", "ru", "en"])
+gender = st.selectbox("Голос", ["f", "m"], format_func=lambda g: "Женский" if g == "f" else "Мужской")
+
+photo = st.file_uploader("Фото спикера", type=["png", "jpg", "jpeg", "webp"])
+pdf_file = st.file_uploader("PDF-файл", type=["pdf"])
+
+if photo:
+    st.image(Image.open(io.BytesIO(photo.getvalue())), width=220, caption="Спикер")
+
+text = ""
+if pdf_file:
+    text = extract_pdf_text(pdf_file.getvalue())
+    st.text_area("Распознанный текст", value=text, height=200)
+
+if st.button("Озвучить"):
+    if not text.strip():
+        st.warning("В PDF нет читаемого текста (возможно, это скан).")
+    else:
+        voice = VOICES[(lang, gender)]
+        with tempfile.TemporaryDirectory() as tmp:
+            out_mp3 = f"{tmp}/result.mp3"
+            asyncio.run(synth_mp3(text, voice, out_mp3))
+            audio_bytes = open(out_mp3, "rb").read()
+            st.audio(audio_bytes, format="audio/mp3")
+            st.download_button("Скачать .mp3", audio_bytes, file_name="speech.mp3", mime="audio/mpeg")
