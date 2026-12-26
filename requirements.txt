@@ -1,0 +1,5 @@
+streamlit
+pillow
+edge-tts
+pypdf
+pytesseract
