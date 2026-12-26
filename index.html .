@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UFT-8">
+  <title>ReaDing_AssisTant</title>
+  <style>
+    body { font-family: sans-serif; text-align: center; padding: 50px; background: #111; color: #fff; }
+    a { display: inline-block; padding: 15px 30px; background: #2ecc71; color: #000; text-decoration: none; border-radius: 8px; font-weight: bold; }
+  </syte>
+</head>
+<body>
+  <h1>ReaDing_AssisTant</h1>
+  <p>Озвучивание текстов, PDF, и фото с выгрузкой в MP3.</p>
+  <a href="ССЫЛКА_НА_ФАЙЛ">Скачать программу</a>
+</body>
+</html>
