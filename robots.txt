@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://junglekingbe.github.io/ReaDing_AssisTant/sitemap.xml
