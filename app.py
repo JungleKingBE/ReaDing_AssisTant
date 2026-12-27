@@ -113,11 +113,30 @@ def translate_text(text: str, target_lang: str, chunk_size: int = 3000) -> str:
     text = text.strip()
     if not text:
         return ""
-    translator = GoogleTranslator(source="auto", target=target_lang)
+
     chunks = [text[i : i + chunk_size] for i in range(0, len(text), chunk_size)]
-    return " ".join(translator.translate(chunk) for chunk in chunks)
+    translated_chunks = []
 
+    for chunk in chunks:
+        translated = None
 
+        for attempt in range(2):
+            try:
+                translated = GoogleTranslator(source="auto", target=target_lang).translate(chunk)
+                break
+            except Exception:
+                time.sleep(1.5 * (attempt + 1))
+
+        if translated is None:
+            try:
+                translated = MyMemoryTranslator(source="auto", target=target_lang).translate(chunk)
+            except Exception:
+                st.warning("Сервис перевода временно ограничил запросы — озвучиваю исходный текст.")
+                translated = chunk
+
+        translated_chunks.append(translated or chunk)
+
+    return " ".join(translated_chunks)
 async def _synthesize_edge_tts_bytes(text: str, voice: str) -> bytes:
     communicate = edge_tts.Communicate(text=text, voice=voice)
     buffer = io.BytesIO()
