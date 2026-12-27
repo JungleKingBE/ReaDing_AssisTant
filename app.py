@@ -123,11 +123,24 @@ async def _synthesize_edge_tts_bytes(text: str, voice: str) -> bytes:
     return buffer.getvalue()
 
 
-def synthesize_mp3(text: str, voice: str) -> bytes:
+def synthesize_mp3(text: str, voice: str, lang: str = "ru") -> bytes:
     text = text.strip()
     if not text:
         return b""
-    return asyncio.run(_synthesize_edge_tts_bytes(text, voice))
+
+    lang_code = (lang or (voice.split("-")[0] if voice else "ru")).lower()
+
+    if lang_code.startswith("ru"):
+        buf = io.BytesIO()
+        gTTS(text=text, lang="ru").write_to_fp(buf)
+        return buf.getvalue()
+
+    try:
+        return asyncio.run(_synthesize_edge_tts_bytes(text, voice))
+    except Exception:
+        buf = io.BytesIO()
+        gTTS(text=text, lang=lang_code[:2] or "en").write_to_fp(buf)
+        return buf.getvalue()
 def extract_text_from_pdf(uploaded_file) -> str:
     reader = PdfReader(io.BytesIO(uploaded_file.getvalue()))
     pages = []
