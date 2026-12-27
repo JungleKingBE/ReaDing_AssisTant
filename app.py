@@ -135,7 +135,6 @@ def synthesize_mp3(text: str, voice: str) -> bytes:
 
 
 target_lang, voice_code = render_language_and_voice_selectors()
-source_text = st.text_area("Текст для перевода и озвучки", height=150)
 if "input_mode" not in st.session_state:
     st.session_state.input_mode = "Текст"
 
