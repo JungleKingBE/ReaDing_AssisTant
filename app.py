@@ -27,8 +27,8 @@ LANGUAGES = {
         "tr": "ru",
         "name": "Русский",
         "voices": {
-            "Дмитрий (м)": "ru-RU-DmitryNeural",
-            "Светлана (ж)": "ru-RU-SvetlanaNeural",
+            "Александр (м)": "ru-RU-AlexandrNeural",
+            "Дарья (ж)": "ru-RU-DaryaNeural",
         },
     },
     "Тур": {
