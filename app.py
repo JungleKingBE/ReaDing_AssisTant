@@ -12,7 +12,8 @@ LANGUAGES = {
         "tr": "en",
         "name": "English",
         "voices": {
-            "По Умолчанию": "en-US-BrianNeural",
+            "Brian (м)": "en-US-BrianNeural",
+            "Emma (ж)": "en-US-EmmaNeural",
         },
     },
     "Аз": {
@@ -27,8 +28,7 @@ LANGUAGES = {
         "tr": "ru",
         "name": "Русский",
         "voices": {
-            "Андрей (м)": "en-EN-AndrewMultilingualNeural",
-            "Аня (ж)": "en-EN-AvaMultilingualNeural",
+            "По Умолчанию": "en-EN-AndrewMultilingualNeural",
         },
     },
     "Тур": {
