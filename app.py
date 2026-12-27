@@ -136,22 +136,68 @@ def synthesize_mp3(text: str, voice: str) -> bytes:
 
 target_lang, voice_code = render_language_and_voice_selectors()
 source_text = st.text_area("Текст для перевода и озвучки", height=150)
+if "input_mode" not in st.session_state:
+    st.session_state.input_mode = "Текст"
+
+col1, col2, col3 = st.columns(3)
+with col1:
+    if st.button("Текст", use_container_width=True):
+        st.session_state.input_mode = "Текст"
+with col2:
+    if st.button("PDF", use_container_width=True):
+        st.session_state.input_mode = "PDF"
+with col3:
+    if st.button("Фото", use_container_width=True):
+        st.session_state.input_mode = "Фото"
+
+input_mode = st.session_state.input_mode
+source_text = ""
+
+if input_mode == "Текст":
+    source_text = st.text_area("Текст для перевода и озвучки", height=150)
+elif input_mode == "PDF":
+    pdf_file = st.file_uploader("Загрузи PDF", type=["pdf"])
+    if pdf_file is not None:
+        st.info("Чтение PDF пока не подключено — вставь текст вручную ниже.")
+        source_text = st.text_area("Текст из PDF", height=150)
+elif input_mode == "Фото":
+    img_file = st.file_uploader("Загрузи фото", type=["png", "jpg", "jpeg", "webp"])
+    if img_file is not None:
+        st.info("Распознавание фото пока не подключено — вставь текст вручную ниже.")
+        source_text = st.text_area("Текст с фото", height=150)
+
+if "translated_text" not in st.session_state:
+    st.session_state.translated_text = ""
+if "mp3_bytes" not in st.session_state:
+    st.session_state.mp3_bytes = b""
+if "tts_error" not in st.session_state:
+    st.session_state.tts_error = ""
 
 if st.button("Перевести и озвучить"):
     if not source_text.strip():
         st.warning("Сначала введи текст или загрузи файл.")
     else:
+        st.session_state.tts_error = ""
         with st.spinner("Перевожу и создаю аудио..."):
             translated = translate_text(source_text, target_lang)
-            st.text_area("Перевод", value=translated, height=180)
+            st.session_state.translated_text = translated
             try:
-                mp3_bytes = synthesize_mp3(translated, voice_code)
-                st.audio(mp3_bytes, format="audio/mp3")
-                st.download_button(
-                    "Скачать MP3",
-                    data=mp3_bytes,
-                    file_name="reading_assistant.mp3",
-                    mime="audio/mpeg",
-                )
+                st.session_state.mp3_bytes = synthesize_mp3(translated, voice_code)
             except Exception as exc:
-                st.warning(f"Не удалось озвучить голос {voice_code}: {exc}")
+                st.session_state.mp3_bytes = b""
+                st.session_state.tts_error = f"Не удалось озвучить голос {voice_code}: {exc}"
+
+if st.session_state.translated_text:
+    st.text_area("Перевод", value=st.session_state.translated_text, height=180)
+
+if st.session_state.tts_error:
+    st.warning(st.session_state.tts_error)
+
+if st.session_state.mp3_bytes:
+    st.audio(st.session_state.mp3_bytes, format="audio/mp3")
+    st.download_button(
+        "Скачать MP3",
+        data=st.session_state.mp3_bytes,
+        file_name="reading_assistant.mp3",
+        mime="audio/mpeg",
+    )
