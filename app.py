@@ -1,9 +1,7 @@
 import asyncio
 import io
-import time
 import edge_tts
 import streamlit as st
-from deep_translator import GoogleTranslator, MyMemoryTranslator
 
 LANGUAGES = {
     "Англ": {
@@ -109,15 +107,6 @@ def render_language_and_voice_selectors():
     )
     return lang_cfg["tr"], voices_dict[selected_voice_label]
 
-
-def translate_text(text: str, target_lang: str, chunk_size: int = 3000) -> str:
-    text = text.strip()
-    if not text:
-        return ""
-
-    chunks = [text[i : i + chunk_size] for i in range(0, len(text), chunk_size)]
-    translated_chunks = []
-
     for chunk in chunks:
         translated = None
 
@@ -173,7 +162,7 @@ input_mode = st.session_state.input_mode
 source_text = ""
 
 if input_mode == "Текст":
-    source_text = st.text_area("Текст для перевода и озвучки", height=150)
+    source_text = st.text_area("Текст для озвучки", height=150)
 elif input_mode == "PDF":
     pdf_file = st.file_uploader("Загрузи PDF", type=["pdf"])
     if pdf_file is not None:
