@@ -11,21 +11,24 @@ LANGUAGES = {
         "tr": "en",
         "name": "English",
         "voices": {
-            "По умолчанию": "en-US-AriaNeural",
+            "Brian (м)": "en-US-BrianNeural",
+            "Aria (ж)": "en-US-AriaNeural",
         },
     },
-    "Аз.": {
+    "Аз": {
         "tr": "az",
         "name": "Azərbaycan",
         "voices": {
-            "По умолчанию": "az-AZ-BabekNeural",
+            "Babek (м)": "az-AZ-BabekNeural",
+            "Banu (ж)": "az-AZ-BanuNeural",
         },
     },
     "Рус": {
         "tr": "ru",
         "name": "Русский",
         "voices": {
-            "По умолчанию": "ru-RU-SvetlanaNeural",
+            "Дмитрий (м)": "ru-RU-DmitryNeural",
+            "Светлана (ж)": "ru-RU-SvetlanaNeural",
         },
     },
     "Тур": {
