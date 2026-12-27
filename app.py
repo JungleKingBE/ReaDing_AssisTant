@@ -1,8 +1,9 @@
 import asyncio
 import io
+import time
 import edge_tts
 import streamlit as st
-from deep_translator import GoogleTranslator
+from deep_translator import GoogleTranslator, MyMemoryTranslator
 
 LANGUAGES = {
     "Англ": {
