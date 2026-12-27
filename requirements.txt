@@ -2,4 +2,3 @@ streamlit
 pillow
 edge-tts
 pymupdf
-deep-translator
