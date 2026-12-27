@@ -12,8 +12,7 @@ LANGUAGES = {
         "tr": "en",
         "name": "English",
         "voices": {
-            "Brian (м)": "en-US-BrianNeural",
-            "Aria (ж)": "en-US-AriaNeural",
+            "По Умолчанию": "en-US-BrianNeural",
         },
     },
     "Аз": {
