@@ -2,7 +2,7 @@ import asyncio
 import io
 from PIL import Image
 from pypdf import PdfReader
-imprt pytesseract
+import pytesseract
 import edge_tts
 import streamlit as st
 
