@@ -107,26 +107,6 @@ def render_language_and_voice_selectors():
     )
     return lang_cfg["tr"], voices_dict[selected_voice_label]
 
-    for chunk in chunks:
-        translated = None
-
-        for attempt in range(2):
-            try:
-                translated = GoogleTranslator(source="auto", target=target_lang).translate(chunk)
-                break
-            except Exception:
-                time.sleep(1.5 * (attempt + 1))
-
-        if translated is None:
-            try:
-                translated = MyMemoryTranslator(source="auto", target=target_lang).translate(chunk)
-            except Exception:
-                st.warning("Сервис перевода временно ограничил запросы — озвучиваю исходный текст.")
-                translated = chunk
-
-        translated_chunks.append(translated or chunk)
-
-    return " ".join(translated_chunks)
 async def _synthesize_edge_tts_bytes(text: str, voice: str) -> bytes:
     communicate = edge_tts.Communicate(text=text, voice=voice)
     buffer = io.BytesIO()
@@ -181,19 +161,17 @@ if "mp3_bytes" not in st.session_state:
 if "tts_error" not in st.session_state:
     st.session_state.tts_error = ""
 
-if st.button("Перевести и озвучить"):
+if st.button("Озвучить"):
     if not source_text.strip():
         st.warning("Сначала введи текст или загрузи файл.")
     else:
         st.session_state.tts_error = ""
-        with st.spinner("Перевожу и создаю аудио..."):
-            translated = translate_text(source_text, target_lang)
-            st.session_state.translated_text = translated
-            try:
-                st.session_state.mp3_bytes = synthesize_mp3(translated, voice_code)
-            except Exception as exc:
-                st.session_state.mp3_bytes = b""
-                st.session_state.tts_error = f"Не удалось озвучить голос {voice_code}: {exc}"
+    with st.spinner("Создаю аудио..."):
+        try:
+            st.session_state.mp3_bytes = synthesize_mp3(source_text, voice_code)
+        except Exception as exc:
+            st.session_state.mp3_bytes = b""
+            st.session_state.tts_error = f"Не удалось озвучить голос {voice_code}: {exc}"
 
 if st.session_state.translated_text:
     st.text_area("Перевод", value=st.session_state.translated_text, height=180)
