@@ -2,3 +2,6 @@ streamlit
 pillow
 edge-tts
 pymupdf
+pypdf
+pytesseract
+Pillow
