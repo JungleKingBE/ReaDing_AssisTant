@@ -124,7 +124,19 @@ def synthesize_mp3(text: str, voice: str) -> bytes:
     if not text:
         return b""
     return asyncio.run(_synthesize_edge_tts_bytes(text, voice))
+def extract_text_from_pdf(uploaded_file) -> str:
+    reader = PdfReader(io.BytesIO(uploaded_file.getvalue()))
+    pages = []
+    for page in reader.pages:
+        txt = (page.extract_text() or "").strip()
+        if txt:
+            pages.append(txt)
+    return "\n\n".join(pages)
 
+
+def extract_text_from_image(uploaded_file, lang: str = "rus+ukr+eng+aze") -> str:
+    image = Image.open(io.BytesIO(uploaded_file.getvalue()))
+    return pytesseract.image_to_string(image, lang=lang).strip()
 
 target_lang, voice_code = render_language_and_voice_selectors()
 if "input_mode" not in st.session_state:
