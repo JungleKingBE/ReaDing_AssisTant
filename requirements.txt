@@ -5,3 +5,4 @@ pymupdf
 pypdf
 pytesseract
 Pillow
+gTTS
