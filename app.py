@@ -1,5 +1,8 @@
 import asyncio
 import io
+from PIL import Image
+from pypdf import PdfReader
+imprt pytesseract
 import edge_tts
 import streamlit as st
 
@@ -145,17 +148,28 @@ if input_mode == "Текст":
     source_text = st.text_area("Текст для озвучки", height=150)
 elif input_mode == "PDF":
     pdf_file = st.file_uploader("Загрузи PDF", type=["pdf"])
+    extracted = ""
     if pdf_file is not None:
-        st.info("Чтение PDF пока не подключено — вставь текст вручную ниже.")
-        source_text = st.text_area("Текст из PDF", height=150)
+        try:
+            extracted = extract_text_from_pdf(pdf_file)
+            if not extracted:
+                st.warning("Текст в PDF не найден — возможно, это скан.")
+        except Exception as exc:
+            st.error(f"Не удалось прочитать PDF: {exc}")
+    source_text = st.text_area("Текст из PDF", value=extracted, height=150)
+
 elif input_mode == "Фото":
     img_file = st.file_uploader("Загрузи фото", type=["png", "jpg", "jpeg", "webp"])
+    extracted = ""
     if img_file is not None:
-        st.info("Распознавание фото пока не подключено — вставь текст вручную ниже.")
-        source_text = st.text_area("Текст с фото", height=150)
+        try:
+            extracted = extract_text_from_image(img_file)
+            if not extracted:
+                st.warning("Не удалось распознать текст — введи его вручную ниже.")
+        except Exception as exc:
+            st.warning(f"OCR недоступен ({exc}) — вставь текст вручную ниже.")
+    source_text = st.text_area("Текст с фото", value=extracted, height=150)
 
-if "translated_text" not in st.session_state:
-    st.session_state.translated_text = ""
 if "mp3_bytes" not in st.session_state:
     st.session_state.mp3_bytes = b""
 if "tts_error" not in st.session_state:
@@ -172,9 +186,6 @@ if st.button("Озвучить"):
         except Exception as exc:
             st.session_state.mp3_bytes = b""
             st.session_state.tts_error = f"Не удалось озвучить голос {voice_code}: {exc}"
-
-if st.session_state.translated_text:
-    st.text_area("Перевод", value=st.session_state.translated_text, height=180)
 
 if st.session_state.tts_error:
     st.warning(st.session_state.tts_error)
