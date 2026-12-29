@@ -13,147 +13,118 @@ import streamlit as st
 from gtts import gTTS
 
 LANGUAGES = {
+    "Азерб": {
+        "tr": "az",
+        "name": "Azərbaycan",
+        "voices": {
+            "Babək (м)": "az-AZ-BabekNeural",
+            "Banu (ж)": "az-AZ-BanuNeural",
+        },
+    },
+    "Албан": {
+        "tr": "sq",
+        "name": "Shqip",
+        "voices": {
+            "Anila (ж)": "sq-AL-AnilaNeural",
+            "Ilir (м)": "sq-AL-IlirNeural",
+        },
+    },
+    "Амхар": {
+        "tr": "am",
+        "name": "Amharic",
+        "voices": {
+            "Mekdes (ж)": "am-ET-MekdesNeural",
+            "Ameha (м)": "am-ET-AmehaNeural",
+        },
+    },
     "Англ": {
         "tr": "en",
         "name": "English",
         "voices": {
-            "Brian (м)": "en-US-BrianNeural",
-            "Emma (ж)": "en-US-EmmaNeural",
+            "Aria (ж)": "en-US-AriaNeural",
+            "Guy (м)": "en-US-GuyNeural",
+            "Sonia (ж, UK)": "en-GB-SoniaNeural",
+            "Ryan (м, UK)": "en-GB-RyanNeural",
         },
     },
-    "Аз": {
-        "tr": "az",
-        "name": "Azərbaycan",
+    "Араб": {
+        "tr": "ar",
+        "name": "Arabic",
         "voices": {
-            "Babek (м)": "az-AZ-BabekNeural",
-            "Banu (ж)": "az-AZ-BanuNeural",
+            "Zariyah (ж)": "ar-SA-ZariyahNeural",
+            "Hamed (м)": "ar-SA-HamedNeural",
         },
     },
-    "Рус": {
-        "tr": "ru",
-        "name": "Русский",
+    "Армян": {
+        "tr": "hy",
+        "name": "Hayeren",
         "voices": {
-            "По Умолчанию": "en-EN-AndrewMultilingualNeural",
+            "Anahit (ж)": "hy-AM-AnahitNeural",
+            "Hrach (м)": "hy-AM-HrachyaNeural",
         },
     },
-    "Тур": {
-        "tr": "tr",
-        "name": "Türkçe",
+    "Африк": {
+        "tr": "af",
+        "name": "Afrikaans",
         "voices": {
-            "Ahmet (м)": "tr-TR-AhmetNeural",
-            "Emel (ж)": "tr-TR-EmelNeural",
+            "Adri (ж)": "af-ZA-AdriNeural",
+            "Willem (м)": "af-ZA-WillemNeural",
         },
     },
-    "Нем": {
-        "tr": "de",
-        "name": "Deutsch",
+    "Баск": {
+        "tr": "eu",
+        "name": "Euskara",
         "voices": {
-            "Conrad (м)": "de-DE-ConradNeural",
-            "Amala (ж)": "de-DE-AmalaNeural",
+            "Ainhoa (ж)": "eu-ES-AinhoaNeural",
+            "Ander (м)": "eu-ES-AnderNeural",
         },
     },
-    "Фр": {
-        "tr": "fr",
-        "name": "Français",
+    "Белор": {
+        "tr": "be",
+        "name": "Belaruskaya",
         "voices": {
-            "Henri (м)": "fr-FR-HenriNeural",
-            "Eloise (ж)": "fr-FR-EloiseNeural",
+            "Alesia (ж)": "be-BY-AlesiaNeural",
+            "Maksim (м)": "be-BY-MaksimNeural",
         },
     },
-    "Исп": {
-        "tr": "es",
-        "name": "Español",
+    "Бенгал": {
+        "tr": "bn",
+        "name": "Bangla",
         "voices": {
-            "Alvaro (м)": "es-ES-AlvaroNeural",
-            "Elvira (ж)": "es-ES-ElviraNeural",
+            "Nabanita (ж)": "bn-IN-NabanitaNeural",
+            "Tanishaa (ж, BD)": "bn-BD-TanishaaNeural",
         },
     },
-    "Ит": {
-        "tr": "it",
-        "name": "Italiano",
+    "Бирман": {
+        "tr": "my",
+        "name": "Burmese",
         "voices": {
-            "Diego (м)": "it-IT-DiegoNeural",
-            "Isabella (ж)": "it-IT-IsabellaNeural",
+            "Nilar (ж)": "my-MM-NilarNeural",
+            "Thiha (м)": "my-MM-ThihaNeural",
         },
     },
-    "Укр": {
-        "tr": "uk",
-        "name": "Українська",
+    "Болг": {
+        "tr": "bg",
+        "name": "Bulgarski",
         "voices": {
-            "Ostap (м)": "uk-UA-OstapNeural",
-            "Polina (ж)": "uk-UA-PolinaNeural",
+            "Kalina (ж)": "bg-BG-KalinaNeural",
+            "Borislav (м)": "bg-BG-BorislavNeural",
         },
     },
-    "Пол": {
-        "tr": "pl",
-        "name": "Polski",
+    "Босн": {
+        "tr": "bs",
+        "name": "Bosanski",
         "voices": {
-            "Marek (м)": "pl-PL-MarekNeural",
-            "Zofia (ж)": "pl-PL-ZofiaNeural",
+            "Vesna (ж)": "bs-BA-VesnaNeural",
+            "Goran (м)": "bs-BA-GoranNeural",
         },
     },
-    "Порт": {
-        "tr": "pt",
-        "name": "Português",
+    "Валлий": {
+        "tr": "cy",
+        "name": "Cymraeg",
         "voices": {
-            "Antonio (BR, м)": "pt-BR-AntonioNeural",
-            "Duarte (PT, м)": "pt-PT-DuarteNeural",
-        },
-    },
-    "Нид": {
-        "tr": "nl",
-        "name": "Nederlands",
-        "voices": {
-            "Colette (ж)": "nl-NL-ColetteNeural",
-            "Maarten (м)": "nl-NL-MaartenNeural",
-        },
-    },
-    "Швед": {
-        "tr": "sv",
-        "name": "Svenska",
-        "voices": {
-            "Sofie (ж)": "sv-SE-SofieNeural",
-            "Mattias (м)": "sv-SE-MattiasNeural",
-        },
-    },
-    "Норв": {
-        "tr": "nb",
-        "name": "Norsk",
-        "voices": {
-            "Pernille (ж)": "nb-NO-PernilleNeural",
-            "Finn (м)": "nb-NO-FinnNeural",
-        },
-    },
-    "Дат": {
-        "tr": "da",
-        "name": "Dansk",
-        "voices": {
-            "Christel (ж)": "da-DK-ChristelNeural",
-            "Jeppe (м)": "da-DK-JeppeNeural",
-        },
-    },
-    "Фин": {
-        "tr": "fi",
-        "name": "Suomi",
-        "voices": {
-            "Noora (ж)": "fi-FI-NooraNeural",
-            "Harri (м)": "fi-FI-HarriNeural",
-        },
-    },
-    "Чеш": {
-        "tr": "cs",
-        "name": "Čeština",
-        "voices": {
-            "Vlasta (ж)": "cs-CZ-VlastaNeural",
-            "Antonin (м)": "cs-CZ-AntoninNeural",
-        },
-    },
-    "Словац": {
-        "tr": "sk",
-        "name": "Slovenčina",
-        "voices": {
-            "Viktoria (ж)": "sk-SK-ViktoriaNeural",
-            "Lukas (м)": "sk-SK-LukasNeural",
+            "Nia (ж)": "cy-GB-NiaNeural",
+            "Aled (м)": "cy-GB-AledNeural",
         },
     },
     "Венг": {
@@ -164,41 +135,264 @@ LANGUAGES = {
             "Tamas (м)": "hu-HU-TamasNeural",
         },
     },
-    "Рум": {
-        "tr": "ro",
-        "name": "Română",
+    "Вьет": {
+        "tr": "vi",
+        "name": "Tieng Viet",
         "voices": {
-            "Alina (ж)": "ro-RO-AlinaNeural",
-            "Emil (м)": "ro-RO-EmilNeural",
+            "HoaiMy (ж)": "vi-VN-HoaiMyNeural",
+            "NamMinh (м)": "vi-VN-NamMinhNeural",
         },
     },
-    "Болг": {
-        "tr": "bg",
-        "name": "Български",
+    "Галис": {
+        "tr": "gl",
+        "name": "Galego",
         "voices": {
-            "Kalina (ж)": "bg-BG-KalinaNeural",
-            "Borislav (м)": "bg-BG-BorislavNeural",
+            "Sabela (ж)": "gl-ES-SabelaNeural",
+            "Roi (м)": "gl-ES-RoiNeural",
         },
     },
     "Греч": {
         "tr": "el",
-        "name": "Ελληνικά",
+        "name": "Ellinika",
         "voices": {
             "Athina (ж)": "el-GR-AthinaNeural",
             "Nestoras (м)": "el-GR-NestorasNeural",
         },
     },
-    "Хорв": {
-        "tr": "hr",
-        "name": "Hrvatski",
+    "Груз": {
+        "tr": "ka",
+        "name": "Kartuli",
         "voices": {
-            "Gabrijela (ж)": "hr-HR-GabrijelaNeural",
-            "Srecko (м)": "hr-HR-SreckoNeural",
+            "Eka (ж)": "ka-GE-EkaNeural",
+            "Giorgi (м)": "ka-GE-GiorgiNeural",
+        },
+    },
+    "Гудж": {
+        "tr": "gu",
+        "name": "Gujarati",
+        "voices": {
+            "Dhwani (ж)": "gu-IN-DhwaniNeural",
+            "Niranjan (м)": "gu-IN-NiranjanNeural",
+        },
+    },
+    "Дат": {
+        "tr": "da",
+        "name": "Dansk",
+        "voices": {
+            "Christel (ж)": "da-DK-ChristelNeural",
+            "Jeppe (м)": "da-DK-JeppeNeural",
+        },
+    },
+    "Зулу": {
+        "tr": "zu",
+        "name": "isiZulu",
+        "voices": {
+            "Thando (ж)": "zu-ZA-ThandoNeural",
+            "Themba (м)": "zu-ZA-ThembaNeural",
+        },
+    },
+    "Ивр": {
+        "tr": "he",
+        "name": "Ivrit",
+        "voices": {
+            "Hila (ж)": "he-IL-HilaNeural",
+            "Avri (м)": "he-IL-AvriNeural",
+        },
+    },
+    "Индон": {
+        "tr": "id",
+        "name": "Bahasa Indonesia",
+        "voices": {
+            "Gadis (ж)": "id-ID-GadisNeural",
+            "Ardi (м)": "id-ID-ArdiNeural",
+        },
+    },
+    "Ирл": {
+        "tr": "ga",
+        "name": "Gaeilge",
+        "voices": {
+            "Orla (ж)": "ga-IE-OrlaNeural",
+            "Colm (м)": "ga-IE-ColmNeural",
+        },
+    },
+    "Исл": {
+        "tr": "is",
+        "name": "Islenska",
+        "voices": {
+            "Gudrun (ж)": "is-IS-GudrunNeural",
+            "Gunnar (м)": "is-IS-GunnarNeural",
+        },
+    },
+    "Исп": {
+        "tr": "es",
+        "name": "Espanol",
+        "voices": {
+            "Elvira (ж)": "es-ES-ElviraNeural",
+            "Alvaro (м)": "es-ES-AlvaroNeural",
+        },
+    },
+    "Итал": {
+        "tr": "it",
+        "name": "Italiano",
+        "voices": {
+            "Elsa (ж)": "it-IT-ElsaNeural",
+            "Diego (м)": "it-IT-DiegoNeural",
+        },
+    },
+    "Казах": {
+        "tr": "kk",
+        "name": "Qazaq tili",
+        "voices": {
+            "Aigul (ж)": "kk-KZ-AigulNeural",
+            "Daulet (м)": "kk-KZ-DauletNeural",
+        },
+    },
+    "Каннада": {
+        "tr": "kn",
+        "name": "Kannada",
+        "voices": {
+            "Sapna (ж)": "kn-IN-SapnaNeural",
+            "Gagan (м)": "kn-IN-GaganNeural",
+        },
+    },
+    "Каталан": {
+        "tr": "ca",
+        "name": "Catala",
+        "voices": {
+            "Joana (ж)": "ca-ES-JoanaNeural",
+            "Enric (м)": "ca-ES-EnricNeural",
+        },
+    },
+    "Китай": {
+        "tr": "zh",
+        "name": "Chinese",
+        "voices": {
+            "Xiaoxiao (ж)": "zh-CN-XiaoxiaoNeural",
+            "Yunxi (м)": "zh-CN-YunxiNeural",
+        },
+    },
+    "Кор": {
+        "tr": "ko",
+        "name": "Korean",
+        "voices": {
+            "SunHi (ж)": "ko-KR-SunHiNeural",
+            "InJoon (м)": "ko-KR-InJoonNeural",
+        },
+    },
+    "Латыш": {
+        "tr": "lv",
+        "name": "Latviesu",
+        "voices": {
+            "Everita (ж)": "lv-LV-EveritaNeural",
+            "Nils (м)": "lv-LV-NilsNeural",
+        },
+    },
+    "Литов": {
+        "tr": "lt",
+        "name": "Lietuviu",
+        "voices": {
+            "Ona (ж)": "lt-LT-OnaNeural",
+            "Leonas (м)": "lt-LT-LeonasNeural",
+        },
+    },
+    "Малай": {
+        "tr": "ms",
+        "name": "Bahasa Melayu",
+        "voices": {
+            "Yasmin (ж)": "ms-MY-YasminNeural",
+            "Osman (м)": "ms-MY-OsmanNeural",
+        },
+    },
+    "Мальт": {
+        "tr": "mt",
+        "name": "Malti",
+        "voices": {
+            "Grace (ж)": "mt-MT-GraceNeural",
+            "Joseph (м)": "mt-MT-JosephNeural",
+        },
+    },
+    "Маратхи": {
+        "tr": "mr",
+        "name": "Marathi",
+        "voices": {
+            "Aarohi (ж)": "mr-IN-AarohiNeural",
+            "Manohar (м)": "mr-IN-ManoharNeural",
+        },
+    },
+    "Монг": {
+        "tr": "mn",
+        "name": "Mongol",
+        "voices": {
+            "Yesui (ж)": "mn-MN-YesuiNeural",
+            "Bataa (м)": "mn-MN-BataaNeural",
+        },
+    },
+    "Немец": {
+        "tr": "de",
+        "name": "Deutsch",
+        "voices": {
+            "Katja (ж)": "de-DE-KatjaNeural",
+            "Conrad (м)": "de-DE-ConradNeural",
+        },
+    },
+    "Нидерл": {
+        "tr": "nl",
+        "name": "Nederlands",
+        "voices": {
+            "Colette (ж)": "nl-NL-ColetteNeural",
+            "Maarten (м)": "nl-NL-MaartenNeural",
+        },
+    },
+    "Норв": {
+        "tr": "nb",
+        "name": "Norsk",
+        "voices": {
+            "Pernille (ж)": "nb-NO-PernilleNeural",
+            "Finn (м)": "nb-NO-FinnNeural",
+        },
+    },
+    "Перс": {
+        "tr": "fa",
+        "name": "Persian",
+        "voices": {
+            "Dilara (ж)": "fa-IR-DilaraNeural",
+            "Farid (м)": "fa-IR-FaridNeural",
+        },
+    },
+    "Польск": {
+        "tr": "pl",
+        "name": "Polski",
+        "voices": {
+            "Zofia (ж)": "pl-PL-ZofiaNeural",
+            "Marek (м)": "pl-PL-MarekNeural",
+        },
+    },
+    "Португ": {
+        "tr": "pt",
+        "name": "Portugues",
+        "voices": {
+            "Francisca (ж)": "pt-PT-FranciscaNeural",
+            "Duarte (м)": "pt-PT-DuarteNeural",
+        },
+    },
+    "Румын": {
+        "tr": "ro",
+        "name": "Romana",
+        "voices": {
+            "Alina (ж)": "ro-RO-AlinaNeural",
+            "Emil (м)": "ro-RO-EmilNeural",
+        },
+    },
+    "Рус": {
+        "tr": "ru",
+        "name": "Russkiy",
+        "voices": {
+            "По Умолчанию": ""
         },
     },
     "Серб": {
         "tr": "sr",
-        "name": "Српски",
+        "name": "Srpski",
         "voices": {
             "Sophie (ж)": "sr-RS-SophieNeural",
             "Nicholas (м)": "sr-RS-NicholasNeural",
@@ -206,10 +400,18 @@ LANGUAGES = {
     },
     "Словен": {
         "tr": "sl",
-        "name": "Slovenščina",
+        "name": "Slovenscina",
         "voices": {
             "Petra (ж)": "sl-SI-PetraNeural",
             "Rok (м)": "sl-SI-RokNeural",
+        },
+    },
+    "Укр": {
+        "tr": "uk",
+        "name": "Ukrainska",
+        "voices": {
+            "Polina (ж)": "uk-UA-PolinaNeural",
+            "Ostap (м)": "uk-UA-OstapNeural",
         },
     },
 }
