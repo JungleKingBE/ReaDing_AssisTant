@@ -383,13 +383,6 @@ LANGUAGES = {
             "Emil (м)": "ro-RO-EmilNeural",
         },
     },
-    "Рус": {
-        "tr": "ru",
-        "name": "Russkiy",
-        "voices": {
-            "По Умолчанию": ""
-        },
-    },
     "Серб": {
         "tr": "sr",
         "name": "Srpski",
@@ -507,7 +500,7 @@ async def _synthesize_edge_tts_bytes(text: str, voice: str) -> bytes:
     return bytes(out)
 
 
-def synthesize_mp3(text: str, voice: str, lang: str = "ru") -> bytes:
+def synthesize_mp3(text: str, voice: str, lang: str = "en") -> bytes:
     text = text.strip()
     if not text:
         return b""
@@ -517,15 +510,8 @@ def synthesize_mp3(text: str, voice: str, lang: str = "ru") -> bytes:
     if cached.exists() and cached.stat().st_size > 0:
         return cached.read_bytes()
         
-    lang_code = (lang or (voice.split("-")[0] if voice else "ru")).lower()
-    if lang_code.startswith("ru"):
-        buf = io.BytesIO()
-        gTTS(text=text, lang="ru").write_to_fp(buf)
-        data = buf.getvalue()
-        if data:
-            cached.write_bytes(data)
-        return data
-
+    lang_code = (lang or (voice.split("-")[0] if voice else "en")).lower()
+    
     lang_cfg = next(
         (cfg for cfg in LANGUAGES.values() if cfg.get("tr") == lang_code[:2]),
         {},
