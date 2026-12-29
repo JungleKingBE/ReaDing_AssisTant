@@ -1,4 +1,9 @@
 import asyncio
+import concurrent.futures
+import hashlib
+import re
+import tempfile
+from pathlib import Path
 import io
 from PIL import Image
 from pypdf import PdfReader
@@ -95,31 +100,209 @@ LANGUAGES = {
             "Duarte (PT, м)": "pt-PT-DuarteNeural",
         },
     },
+    "Нид": {
+        "tr": "nl",
+        "name": "Nederlands",
+        "voices": {
+            "Colette (ж)": "nl-NL-ColetteNeural",
+            "Maarten (м)": "nl-NL-MaartenNeural",
+        },
+    },
+    "Швед": {
+        "tr": "sv",
+        "name": "Svenska",
+        "voices": {
+            "Sofie (ж)": "sv-SE-SofieNeural",
+            "Mattias (м)": "sv-SE-MattiasNeural",
+        },
+    },
+    "Норв": {
+        "tr": "nb",
+        "name": "Norsk",
+        "voices": {
+            "Pernille (ж)": "nb-NO-PernilleNeural",
+            "Finn (м)": "nb-NO-FinnNeural",
+        },
+    },
+    "Дат": {
+        "tr": "da",
+        "name": "Dansk",
+        "voices": {
+            "Christel (ж)": "da-DK-ChristelNeural",
+            "Jeppe (м)": "da-DK-JeppeNeural",
+        },
+    },
+    "Фин": {
+        "tr": "fi",
+        "name": "Suomi",
+        "voices": {
+            "Noora (ж)": "fi-FI-NooraNeural",
+            "Harri (м)": "fi-FI-HarriNeural",
+        },
+    },
+    "Чеш": {
+        "tr": "cs",
+        "name": "Čeština",
+        "voices": {
+            "Vlasta (ж)": "cs-CZ-VlastaNeural",
+            "Antonin (м)": "cs-CZ-AntoninNeural",
+        },
+    },
+    "Словац": {
+        "tr": "sk",
+        "name": "Slovenčina",
+        "voices": {
+            "Viktoria (ж)": "sk-SK-ViktoriaNeural",
+            "Lukas (м)": "sk-SK-LukasNeural",
+        },
+    },
+    "Венг": {
+        "tr": "hu",
+        "name": "Magyar",
+        "voices": {
+            "Noemi (ж)": "hu-HU-NoemiNeural",
+            "Tamas (м)": "hu-HU-TamasNeural",
+        },
+    },
+    "Рум": {
+        "tr": "ro",
+        "name": "Română",
+        "voices": {
+            "Alina (ж)": "ro-RO-AlinaNeural",
+            "Emil (м)": "ro-RO-EmilNeural",
+        },
+    },
+    "Болг": {
+        "tr": "bg",
+        "name": "Български",
+        "voices": {
+            "Kalina (ж)": "bg-BG-KalinaNeural",
+            "Borislav (м)": "bg-BG-BorislavNeural",
+        },
+    },
+    "Греч": {
+        "tr": "el",
+        "name": "Ελληνικά",
+        "voices": {
+            "Athina (ж)": "el-GR-AthinaNeural",
+            "Nestoras (м)": "el-GR-NestorasNeural",
+        },
+    },
+    "Хорв": {
+        "tr": "hr",
+        "name": "Hrvatski",
+        "voices": {
+            "Gabrijela (ж)": "hr-HR-GabrijelaNeural",
+            "Srecko (м)": "hr-HR-SreckoNeural",
+        },
+    },
+    "Серб": {
+        "tr": "sr",
+        "name": "Српски",
+        "voices": {
+            "Sophie (ж)": "sr-RS-SophieNeural",
+            "Nicholas (м)": "sr-RS-NicholasNeural",
+        },
+    },
+    "Словен": {
+        "tr": "sl",
+        "name": "Slovenščina",
+        "voices": {
+            "Petra (ж)": "sl-SI-PetraNeural",
+            "Rok (м)": "sl-SI-RokNeural",
+        },
+    },
 }
 
+AUDIO_CACHE_DIR = Path(tempfile.gettempdir()) / "reading_assistant_audio"
+AUDIO_CACHE_DIR.mkdir(parents=True, exist_ok=True)
 
+
+def _run_async(coro):
+    try:
+        asyncio.get_running_loop()
+    except RuntimeError:
+        return asyncio.run(coro)
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
+        return pool.submit(asyncio.run, coro).result()
+
+
+def _split_text(text: str, max_chars: int = 1200) -> list[str]:
+    text = text.strip()
+    if len(text) <= max_chars:
+        return [text]
+
+    parts = re.split(r"(?<=[.!?…\n])\s+", text)
+    chunks, current = [], ""
+    for part in parts:
+        if len(current) + len(part) + 1 <= max_chars:
+            current = f"{current} {part}".strip()
+        else:
+            if current:
+                chunks.append(current)
+            current = part[:max_chars]
+    if current:
+        chunks.append(current)
+    return chunks
+
+
+def _cache_path(key: str) -> Path:
+    digest = hashlib.sha256(key.encode("utf-8")).hexdigest()
+    return AUDIO_CACHE_DIR / f"{digest}.mp3"
+
+
+async def _edge_chunk_to_bytes(text: str, voice: str) -> bytes:
+    communicate = edge_tts.Communicate(text=text, voice=voice)
+    buf = bytearray()
+    async for chunk in communicate.stream():
+        if chunk.get("type") == "audio":
+            buf.extend(chunk["data"])
+    if not buf:
+        raise RuntimeError(f"Пустой аудиопоток для голоса {voice}")
+    return bytes(buf)
+
+
+def _gtts_chunk_to_bytes(text: str, lang_code: str) -> bytes:
+    tmp_path = AUDIO_CACHE_DIR / f"tmp_{hashlib.md5(text.encode('utf-8')).hexdigest()}.mp3"
+    try:
+        gTTS(text=text, lang=lang_code).save(str(tmp_path))
+        return tmp_path.read_bytes()
+    finally:
+        tmp_path.unlink(missing_ok=True)
+        
 def render_language_and_voice_selectors():
     selected_lang = st.selectbox(
         "Языки >",
         options=list(LANGUAGES.keys()),
-        format_func=lambda k: f"{k} — {LANGUAGES[k]['name']}",
+        format_func=lambda k: f"{k} - {LANGUAGES[k]['name']}",
     )
     lang_cfg = LANGUAGES[selected_lang]
-    voices_dict = lang_cfg["voices"]
+
+    if lang_cfg.get("tr") == "ru":
+        return selected_lang, None
+
+    voices_dict = lang_cfg.get("voices", {})
+    if not voices_dict:
+        return selected_lang, None
 
     selected_voice_label = st.selectbox(
         "Голос >",
         options=list(voices_dict.keys()),
     )
-    return lang_cfg["tr"], voices_dict[selected_voice_label]
+    return selected_lang, voices_dict[selected_voice_label]
 
 async def _synthesize_edge_tts_bytes(text: str, voice: str) -> bytes:
-    communicate = edge_tts.Communicate(text=text, voice=voice)
-    buffer = io.BytesIO()
-    async for chunk in communicate.stream():
-        if chunk["type"] == "audio":
-            buffer.write(chunk["data"])
-    return buffer.getvalue()
+    chunks = _split_text(text)
+    out = bytearray()
+    for chunk in chunks:
+        communicate = edge_tts.Communicate(text=chunk, voice=voice)
+        buffer = io.BytesIO()
+        async for item in communicate.stream():
+            if item.get("type") == "audio":
+                buffer.write(item["data"])
+        out.extend(buffer.getvalue())
+    return bytes(out)
 
 
 def synthesize_mp3(text: str, voice: str, lang: str = "ru") -> bytes:
@@ -127,19 +310,44 @@ def synthesize_mp3(text: str, voice: str, lang: str = "ru") -> bytes:
     if not text:
         return b""
 
+    cache_key = f"mp3:{lang}:{voice}:{text}"
+    cached = _cache_path(cache_key)
+    if cached.exists() and cached.stat().st_size > 0:
+        return cached.read_bytes()
+        
     lang_code = (lang or (voice.split("-")[0] if voice else "ru")).lower()
-
     if lang_code.startswith("ru"):
         buf = io.BytesIO()
         gTTS(text=text, lang="ru").write_to_fp(buf)
-        return buf.getvalue()
+        data = buf.getvalue()
+        if data:
+            cached.write_bytes(data)
+        return data
 
-    try:
-        return asyncio.run(_synthesize_edge_tts_bytes(text, voice))
-    except Exception:
-        buf = io.BytesIO()
-        gTTS(text=text, lang=lang_code[:2] or "en").write_to_fp(buf)
-        return buf.getvalue()
+    lang_cfg = next(
+        (cfg for cfg in LANGUAGES.values() if cfg.get("tr") == lang_code[:2]),
+        {},
+    )
+    candidates = [voice] + [
+        v for v in lang_cfg.get("voices", {}).values() if v and v != voice
+    ]
+
+    for candidate in candidates:
+        try:
+            data = _run_async(_synthesize_edge_tts_bytes(text, candidate))
+            if data:
+                cached.write_bytes(data)
+                return data
+        except Exception:
+            continue
+
+    buf = io.BytesIO()
+    gTTS(text=text, lang=lang_code[:2] or "en").write_to_fp(buf)
+    data = buf.getvalue()
+    if data:
+        cached.write_bytes(data)
+    return data
+    
 def extract_text_from_pdf(uploaded_file) -> str:
     reader = PdfReader(io.BytesIO(uploaded_file.getvalue()))
     pages = []
