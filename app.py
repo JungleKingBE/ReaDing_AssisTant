@@ -383,6 +383,11 @@ LANGUAGES = {
             "Emil (м)": "ro-RO-EmilNeural",
         },
     },
+    "Рус": {
+        "tr": "ru"
+        "name": "Русский"
+        "voices": {},
+    },
     "Серб": {
         "tr": "sr",
         "name": "Srpski",
@@ -511,7 +516,17 @@ def synthesize_mp3(text: str, voice: str, lang: str = "en") -> bytes:
         return cached.read_bytes()
         
     lang_code = (lang or (voice.split("-")[0] if voice else "en")).lower()
-    
+    if lang_code.startswith("ru"):
+        try:
+            buf = io.BytesIO()
+            gTTS(text=text, lang="ru").write_to_fp(buf)
+            data = buf.getvalue()
+            if data:
+                cached.write_bytes(data)
+            return data
+        except Exception:
+            return b""
+        
     lang_cfg = next(
         (cfg for cfg in LANGUAGES.values() if cfg.get("tr") == lang_code[:2]),
         {},
