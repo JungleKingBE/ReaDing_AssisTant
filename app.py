@@ -521,25 +521,24 @@ def synthesize_mp3(text: str, voice: str, lang: str = "en") -> bytes:
     else:
         lang_code = (raw_lang or (voice.split("-")[0] if voice else "en")).lower()
         
-    if lang_code.startswith("ru"):
+   if lang_code.startswith("ru"):
         try:
             buf = io.BytesIO()
             gTTS(text=text, lang="ru").write_to_fp(buf)
             data = buf.getvalue()
             if data:
                 cached.write_bytes(data)
-            return data
+                return data
         except Exception:
             return b""
-        
-     lang_cfg = next(
+
+    lang_cfg = next(
         (cfg for cfg in LANGUAGES.values() if cfg.get("tr") == lang_code[:2]),
         {},
-     )
-     candidates = [voice] + [
-         v for v in lang_cfg.get("voices", {}).values() if v and v != voice
-     ]
-
+    )
+    candidates = [voice] + [
+        v for v in lang_cfg.get("voices", {}).values() if v and v != voice
+    ]
     for candidate in candidates:
         try:
             data = _run_async(_synthesize_edge_tts_bytes(text, candidate))
@@ -549,7 +548,7 @@ def synthesize_mp3(text: str, voice: str, lang: str = "en") -> bytes:
         except Exception:
             continue
 
-   try:
+    try:
         fallback_lang = lang_code[:2] if len(lang_code) >= 2 else "en"
         buf = io.BytesIO()
         gTTS(text=text, lang=fallback_lang).write_to_fp(buf)
