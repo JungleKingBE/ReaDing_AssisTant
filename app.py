@@ -514,9 +514,9 @@ def synthesize_mp3(text: str, voice: str, lang: str = "en") -> bytes:
     cached = _cache_path(cache_key)
     if cached.exists() and cached.stat().st_size > 0:
         return cached.read_bytes()
-        
-   raw_lang = (lang or "").strip().lower()
-    if raw_lang.startswith(("рус", "ru")):
+    
+    raw_lang = (lang or "").strip().lower()
+    if raw_lang.startswith("ru"):
         lang_code = "ru"
     else:
         lang_code = (raw_lang or (voice.split("-")[0] if voice else "en")).lower()
@@ -532,13 +532,13 @@ def synthesize_mp3(text: str, voice: str, lang: str = "en") -> bytes:
         except Exception:
             return b""
         
-    lang_cfg = next(
+     lang_cfg = next(
         (cfg for cfg in LANGUAGES.values() if cfg.get("tr") == lang_code[:2]),
         {},
-    )
-    candidates = [voice] + [
-        v for v in lang_cfg.get("voices", {}).values() if v and v != voice
-    ]
+     )
+     candidates = [voice] + [
+         v for v in lang_cfg.get("voices", {}).values() if v and v != voice
+     ]
 
     for candidate in candidates:
         try:
@@ -549,12 +549,18 @@ def synthesize_mp3(text: str, voice: str, lang: str = "en") -> bytes:
         except Exception:
             continue
 
-    buf = io.BytesIO()
-    gTTS(text=text, lang=lang_code[:2] or "en").write_to_fp(buf)
-    data = buf.getvalue()
-    if data:
-        cached.write_bytes(data)
-    return data
+   try:
+        fallback_lang = lang_code[:2] if len(lang_code) >= 2 else "en"
+        buf = io.BytesIO()
+        gTTS(text=text, lang=fallback_lang).write_to_fp(buf)
+        data = buf.getvalue()
+        if data:
+            cached.write_bytes(data)
+            return data
+    except Exception:
+        pass
+
+    return b""
     
 def extract_text_from_pdf(uploaded_file) -> str:
     reader = PdfReader(io.BytesIO(uploaded_file.getvalue()))
