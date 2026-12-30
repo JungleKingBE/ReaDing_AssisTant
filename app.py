@@ -515,7 +515,12 @@ def synthesize_mp3(text: str, voice: str, lang: str = "en") -> bytes:
     if cached.exists() and cached.stat().st_size > 0:
         return cached.read_bytes()
         
-    lang_code = (lang or (voice.split("-")[0] if voice else "en")).lower()
+   raw_lang = (lang or "").strip().lower()
+    if raw_lang.startswith(("рус", "ru")):
+        lang_code = "ru"
+    else:
+        lang_code = (raw_lang or (voice.split("-")[0] if voice else "en")).lower()
+        
     if lang_code.startswith("ru"):
         try:
             buf = io.BytesIO()
