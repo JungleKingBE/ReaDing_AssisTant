@@ -630,17 +630,17 @@ if st.button("Озвучить"):
     else:
         st.session_state.tts_error = ""
     with st.spinner("Создаю аудио..."):
-        try:
-                audio = synthesize_mp3(source_text, target_lang, voice_code)
-                if not audio:
+                try:
+                    audio = synthesize_mp3(source_text, target_lang, voice_code)
+                    if not audio:
+                        st.session_state.mp3_bytes = b""
+                        st.session_state.tts_error = f"Пустой ответ от синтеза ({target_lang} / {voice_code})"
+                    else:
+                        st.session_state.mp3_bytes = audio
+                except Exception as exc:
                     st.session_state.mp3_bytes = b""
-                    st.session_state.tts_error = f"Пустой ответ от синтеза ({target_lang} / {voice_code})"
-                else:
-                    st.session_state.mp3_bytes = audio
-            except Exception as exc:
-                st.session_state.mp3_bytes = b""
-                st.session_state.tts_error = f"Не удалось озвучить голос {voice_code}: {exc}"
-                
+                    st.session_state.tts_error = f"Не удалось озвучить голос {voice_code}: {exc}"
+                    
 if st.session_state.tts_error:
     st.warning(st.session_state.tts_error)
 
