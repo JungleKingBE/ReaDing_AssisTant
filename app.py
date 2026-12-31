@@ -504,7 +504,33 @@ async def _synthesize_edge_tts_bytes(text: str, voice: str) -> bytes:
         out.extend(buffer.getvalue())
     return bytes(out)
 
+LANG_ALIASES = {
+    "рус": "ru", "русский": "ru", "ru": "ru", "ru-ru": "ru",
+    "eng": "en", "англ": "en", "английский": "en", "en": "en", "en-us": "en", "en-gb": "en",
+    "az": "az", "азерб": "az", "азербайджанский": "az",
+    "tr": "tr", "турецкий": "tr",
+    "de": "de", "немецкий": "de",
+    "fr": "fr", "французский": "fr",
+    "es": "es", "испанский": "es",
+}
 
+def normalize_lang_code(lang: str | None, voice: str | None = None) -> str:
+    raw = (lang or "").strip().lower()
+    if raw in LANG_ALIASES:
+        return LANG_ALIASES[raw]
+    for prefix, code in LANG_ALIASES.items():
+        if raw.startswith(prefix):
+            return code
+    if voice:
+        v_prefix = voice.strip().split("-")[0].lower()
+        if v_prefix in LANG_ALIASES:
+            return LANG_ALIASES[v_prefix]
+        if len(v_prefix) == 2:
+            return v_prefix
+    return "ru"
+
+if "mp3_bytes" not in st.session_state:
+    
 def synthesize_mp3(text: str, voice: str, lang: str = "en") -> bytes:
     text = text.strip()
     if not text:
