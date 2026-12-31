@@ -623,28 +623,37 @@ if "mp3_bytes" not in st.session_state:
     st.session_state.mp3_bytes = b""
 if "tts_error" not in st.session_state:
     st.session_state.tts_error = ""
+if "tts_meta" not in st.session_state:
+    st.session_state.tts_meta = ""
 
-if st.button("Озвучить"):
+if st.button("Озвучить", type="primary"):
     if not source_text.strip():
-        st.warning("Сначала введи текст или загрузи файл.")
+        st.session_state.tts_error = "Сначала введи текст или загрузи файл."
     else:
         st.session_state.tts_error = ""
-    with st.spinner("Создаю аудио..."):
-                try:
-                    audio = synthesize_mp3(source_text, target_lang, voice_code)
-                    if not audio:
-                        st.session_state.mp3_bytes = b""
-                        st.session_state.tts_error = f"Пустой ответ от синтеза ({target_lang} / {voice_code})"
-                    else:
-                        st.session_state.mp3_bytes = audio
-                except Exception as exc:
-                    st.session_state.mp3_bytes = b""
-                    st.session_state.tts_error = f"Не удалось озвучить голос {voice_code}: {exc}"
-                    
+        with st.spinner("Создаю аудио..."):
+            try:
+                audio = synthesize_mp3(
+                    text=source_text,
+                    lang=target_lang,
+                    voice=voice_code if "voice_code" in locals() else None,
+                )
+                st.session_state.mp3_bytes = audio
+                resolved_lang = normalize_lang_code(
+                    target_lang,
+                    voice_code if "voice_code" in locals() else None,
+                )
+                st.session_state.tts_meta = f"Язык: {resolved_lang} • Размер: {len(audio) / 1024:.1f} КБ"
+            except Exception as exc:
+                st.session_state.mp3_bytes = b""
+                st.session_state.tts_error = f"Ошибка озвучки: {exc}"
+
 if st.session_state.tts_error:
     st.warning(st.session_state.tts_error)
 
 if st.session_state.mp3_bytes:
+    if st.session_state.tts_meta:
+        st.caption(st.session_state.tts_meta)
     st.audio(st.session_state.mp3_bytes, format="audio/mp3")
     st.download_button(
         "Скачать MP3",
