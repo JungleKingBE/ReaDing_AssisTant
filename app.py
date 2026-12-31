@@ -520,8 +520,8 @@ def synthesize_mp3(text: str, voice: str, lang: str = "en") -> bytes:
         lang_code = "ru"
     else:
         lang_code = (raw_lang or (voice.split("-")[0] if voice else "en")).lower()
-        
-   if lang_code.startswith("ru"):
+
+    if lang_code.startswith("ru"):
         try:
             buf = io.BytesIO()
             gTTS(text=text, lang="ru").write_to_fp(buf)
