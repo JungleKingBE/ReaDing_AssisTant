@@ -516,7 +516,7 @@ def synthesize_mp3(text: str, voice: str, lang: str = "en") -> bytes:
         return cached.read_bytes()
     
     raw_lang = (lang or "").strip().lower()
-    if raw_lang.startswith("ru"):
+    if raw_lang.startswith(("ru", "рус")):
         lang_code = "ru"
     else:
         lang_code = (raw_lang or (voice.split("-")[0] if voice else "en")).lower()
@@ -529,9 +529,9 @@ def synthesize_mp3(text: str, voice: str, lang: str = "en") -> bytes:
             if data:
                 cached.write_bytes(data)
                 return data
-        except Exception:
-            return b""
-
+        except Exception as exc:
+            raise RuntimeError(f"gTTS failed: {exc}") from exc
+            
     lang_cfg = next(
         (cfg for cfg in LANGUAGES.values() if cfg.get("tr") == lang_code[:2]),
         {},
