@@ -528,8 +528,6 @@ def normalize_lang_code(lang: str | None, voice: str | None = None) -> str:
         if len(v_prefix) == 2:
             return v_prefix
     return "ru"
-
-if "mp3_bytes" not in st.session_state:
     
 def synthesize_mp3(text: str, voice: str, lang: str = "en") -> bytes:
     text = text.strip()
